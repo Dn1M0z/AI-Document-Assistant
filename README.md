@@ -3,8 +3,8 @@
 **Developer:** Daniel Mozafari  
 ## Project status
 
-**Phase:** Architecture in progress. Deployment diagram next, then UI design.  
-**Completed:** Planning, demo documents and questions, [eight ADRs and six diagrams](Architecture/), including the [document lifecycle](Architecture/Document_Lifecycle_State.drawio).  
+**Phase:** Defining API contracts and structured citations [#12](https://github.com/Dn1M0z/AI-Document-Assistant/issues/12).  
+**Completed:** Planning, demo documents and questions, [eight ADRs and seven diagrams](Architecture/), including the [deployment diagram](Architecture/Deployment_Diagram.drawio).  
 **Implementation:** Not started.  
 **Last updated:** 30 December 2026
 
