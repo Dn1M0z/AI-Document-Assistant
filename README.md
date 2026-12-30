@@ -3,10 +3,10 @@
 **Developer:** Daniel Mozafari  
 ## Project status
 
-**Phase:** Remaining architecture diagrams and UI design next.  
-**Completed:** Planning, demonstration documents/questions, [eight ADRs](Architecture/Architecture_Decision_Records.md) and C4 [context](Architecture/C4_System_Context.drawio) / [container](Architecture/C4_Container.drawio) diagrams, the [ingestion activity diagram](Architecture/Document_Ingestion_Activity.drawio), the [question-answering sequence](Architecture/Question_Answering_Sequence.drawio), and the [ER diagram](Architecture/Entity_Relationship_Diagram.drawio).  
+**Phase:** Architecture in progress. Deployment diagram next, then UI design.  
+**Completed:** Planning, demo documents and questions, [eight ADRs and six diagrams](Architecture/), including the [document lifecycle](Architecture/Document_Lifecycle_State.drawio).  
 **Implementation:** Not started.  
-**Last updated:** 18 December 2026
+**Last updated:** 30 December 2026
 
 ## First-release requirements
 
