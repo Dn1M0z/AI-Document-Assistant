@@ -3,8 +3,8 @@
 **Developer:** Daniel Mozafari  
 ## Project status
 
-**Phase:** Defining API contracts and structured citations [#12](https://github.com/Dn1M0z/AI-Document-Assistant/issues/12).  
-**Completed:** Planning, demo documents and questions, [eight ADRs and seven diagrams](Architecture/), including the [deployment diagram](Architecture/Deployment_Diagram.drawio).  
+**Phase:** [User workflows and interface design](https://github.com/Dn1M0z/AI-Document-Assistant/issues/13).  
+**Completed:** Planning, demo documents and questions, [eight ADRs and seven diagrams](Architecture/), and [API contracts](Architecture/API_Contracts.md).  
 **Implementation:** Not started.  
 **Last updated:** 30 December 2026
 
