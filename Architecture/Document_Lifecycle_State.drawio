@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="document-lifecycle" name="Document lifecycle">
+    <mxGraphModel adaptiveColors="auto" page="1" pageWidth="920" pageHeight="790" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="Document lifecycle" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#172D47;spacing=0;html=1;fontFamily=Arial;">
+          <mxGeometry x="20" y="6" width="430" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="kicker" parent="1" vertex="1" value="AI DOCUMENT ASSISTANT   /   UML STATE MACHINE" style="text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#53687C;spacing=0;html=1;fontFamily=Arial;">
+          <mxGeometry x="450" y="10" width="450" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="admission" parent="1" vertex="1" value="PDF stored and durable job created" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontColor=#364F69;spacing=0;html=1;fontFamily=Arial;">
+          <mxGeometry x="482" y="55" width="405" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="role" parent="1" vertex="1" value="Only Document Managers and Administrators can upload, retry or delete documents." style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#2C425A;spacing=0;html=1;fontFamily=Arial;">
+          <mxGeometry x="22" y="718" width="875" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="fence" parent="1" vertex="1" value="Only the worker holding a valid lease for the current generation can publish. Deletion blocks late writes." style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;fontColor=#455F72;spacing=0;html=1;fontFamily=Arial;">
+          <mxGeometry x="22" y="747" width="875" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="active" parent="1" vertex="1" value="Stored document" style="swimlane;horizontal=1;startSize=42;collapsible=0;container=1;rounded=1;arcSize=4;strokeWidth=1.5;strokeColor=#9DB2C9;swimlaneFillColor=#F6F9FD;fillColor=#E3ECF7;fontSize=17;fontStyle=1;fontColor=#172D47;html=1;fontFamily=Arial;">
+          <mxGeometry x="20" y="106" width="880" height="414" as="geometry" />
+        </mxCell>
+        <mxCell id="queued" parent="active" vertex="1" value="&lt;b&gt;&lt;font style=&quot;font-size: 19px&quot; color=&quot;#214C91&quot;&gt;Queued&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;margin-top: 6px;&quot;&gt;Waiting for a worker.&lt;/div&gt;" style="rounded=1;arcSize=20;strokeWidth=1.6;strokeColor=#779CDB;fillColor=#EEF4FF;fontColor=#172D47;fontSize=15;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=4;html=1;fontFamily=Arial;">
+          <mxGeometry x="90" y="72" width="236" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="processing" parent="active" vertex="1" value="&lt;b&gt;&lt;font style=&quot;font-size: 19px&quot; color=&quot;#214C91&quot;&gt;Processing&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;margin-top: 6px;&quot;&gt;Validate the PDF, extract text&lt;br&gt;and index the passages.&lt;/div&gt;" style="rounded=1;arcSize=20;strokeWidth=1.6;strokeColor=#779CDB;fillColor=#EEF4FF;fontColor=#172D47;fontSize=15;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=4;html=1;fontFamily=Arial;">
+          <mxGeometry x="554" y="72" width="254" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="failed" parent="active" vertex="1" value="&lt;b&gt;&lt;font style=&quot;font-size: 19px&quot; color=&quot;#963A32&quot;&gt;Failed&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;margin-top: 6px;&quot;&gt;Show the failure reason.&lt;br&gt;Keep partial data out of search.&lt;/div&gt;" style="rounded=1;arcSize=20;strokeWidth=1.6;strokeColor=#DA8E83;fillColor=#FFF0ED;fontColor=#172D47;fontSize=15;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=4;html=1;fontFamily=Arial;">
+          <mxGeometry x="90" y="290" width="236" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="ready" parent="active" vertex="1" value="&lt;b&gt;&lt;font style=&quot;font-size: 19px&quot; color=&quot;#15684D&quot;&gt;Ready&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;margin-top: 6px;&quot;&gt;Users can select this PDF&lt;br&gt;and open cited passages.&lt;/div&gt;" style="rounded=1;arcSize=20;strokeWidth=1.6;strokeColor=#65AE91;fillColor=#E7F7F0;fontColor=#172D47;fontSize=15;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=4;html=1;fontFamily=Arial;">
+          <mxGeometry x="554" y="290" width="254" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="deleting" parent="1" vertex="1" value="&lt;b&gt;&lt;font style=&quot;font-size: 19px&quot; color=&quot;#885716&quot;&gt;Deleting  ·  internal&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;margin-top: 6px;&quot;&gt;Block retrieval and source access immediately.&lt;br&gt;If cleanup fails, report it and retry cleanup.&lt;/div&gt;" style="rounded=1;arcSize=20;strokeWidth=1.6;strokeColor=#D6A14D;fillColor=#FFF6E0;fontColor=#172D47;fontSize=15;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=4;html=1;fontFamily=Arial;">
+          <mxGeometry x="265" y="594" width="390" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="1" vertex="1" value="" style="ellipse;fillColor=#172D47;strokeColor=#172D47;strokeWidth=2;html=1;fontFamily=Arial;">
+          <mxGeometry x="452" y="50" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="entry" parent="active" vertex="1" value="" style="ellipse;fillColor=#172D47;strokeColor=#172D47;strokeWidth=2;html=1;fontFamily=Arial;">
+          <mxGeometry x="28" y="113" width="16" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="1" vertex="1" value="" style="shape=endState;fillColor=#172D47;strokeColor=#172D47;strokeWidth=2;html=1;fontFamily=Arial;">
+          <mxGeometry x="843" y="631" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cleanup" parent="1" vertex="1" value="Cleanup removes the original&lt;br&gt;PDF, metadata and vectors.&lt;br&gt;The audit record remains." style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#334E68;fontStyle=0;html=1;fontFamily=Arial;">
+          <mxGeometry x="22" y="602" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="terminal" parent="1" vertex="1" value="Deleted" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#334E68;fontStyle=1;html=1;fontFamily=Arial;">
+          <mxGeometry x="796" y="664" width="122" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="begin" parent="1" source="start" target="active" value="" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="init" parent="active" source="entry" target="queued" value="" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#F6F9FD;align=center;verticalAlign=middle;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="claim" parent="active" source="queued" target="processing" value="Worker claims lease" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#F6F9FD;align=center;verticalAlign=middle;exitX=1;exitY=0.22;entryX=0;entryY=0.22;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recover" parent="active" source="processing" target="queued" value="Lease expires&lt;br&gt;[safe to requeue]" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#F6F9FD;align=center;verticalAlign=middle;exitX=0;exitY=0.82;entryX=1;entryY=0.82;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="retry" parent="active" source="failed" target="queued" value="Authorised retry /&lt;br&gt;start a new generation" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#F6F9FD;align=center;verticalAlign=middle;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fail" parent="active" source="processing" target="failed" value="Ingestion fails or&lt;br&gt;recovery is unsafe" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#F6F9FD;align=center;verticalAlign=middle;exitX=0.1;exitY=1;entryX=0.9;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="publish" parent="active" source="processing" target="ready" value="Text, spans and vectors&lt;br&gt;saved successfully" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#F6F9FD;align=center;verticalAlign=middle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="delete" parent="1" source="active" target="deleting" value="Authorised deletion from any state above" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="clean" parent="1" source="deleting" target="end" value="Cleanup succeeds" edge="1" style="html=1;fontFamily=Arial;rounded=0;endArrow=open;endSize=10;endFill=0;strokeColor=#334E68;strokeWidth=1.6;fontSize=15;fontColor=#172D47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
