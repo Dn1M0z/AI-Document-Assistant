@@ -1,0 +1,1655 @@
+openapi: 3.1.0
+info:
+  title: AI Document Assistant
+  version: 1.0.0-draft
+  description: |-
+    First-release contract for a same-origin browser client. Role order is Reader, Document Manager, Administrator. Each role inherits the preceding permissions. Read x-minimum-role on each operation.
+
+    Use HTTPS. Set __Host-session with Secure, HttpOnly, SameSite=Lax and Path=/, without Domain. Store only its hash on the server. Recheck account activity and current role for every protected request. Check Origin and X-CSRF-Token for authenticated writes, including multipart uploads and questions. Return Cache-Control: no-store on sensitive responses.
+
+    Limits in Session and Library are authoritative. Defaults are 10,000,000 bytes and 100 pages per PDF, 20 stored documents and 2,000 characters per question. Show the provider disclosure before submission. Question examples use illustrative fixtures. Do not persist production chat history.
+servers:
+- url: /api/v1
+security:
+- sessionCookie: []
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Check API liveness
+      description: Expose no configuration, dependency details or account information.
+      tags:
+      - Health
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Public
+      security: []
+  /auth/login:
+    post:
+      operationId: login
+      summary: Sign in
+      description: Require same-origin JSON and validate Origin. Reject inactive and unknown accounts with
+        the same response as an incorrect password. Rate limit repeated failures. Rotate the session and CSRF
+        token.
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Rotate the session cookie on login. Expire it on logout.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Public
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /auth/session:
+    get:
+      operationId: getSession
+      summary: Read current role and limits
+      description: Refresh UI permissions, effective limits and the CSRF token after a reload.
+      tags:
+      - Auth
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Reader
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Sign out
+      description: Revoke the server session and clear the cookie.
+      tags:
+      - Auth
+      responses:
+        '204':
+          description: Completed without a response body
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Rotate the session cookie on login. Expire it on logout.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Reader
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+  /accounts:
+    get:
+      operationId: listAccounts
+      summary: List accounts
+      description: Return accounts by login, then ID. Follow next_cursor until null.
+      tags:
+      - Accounts
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accounts'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Administrator
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+    post:
+      operationId: createAccount
+      summary: Create an account
+      description: Enforce login uniqueness after normalisation. Hash the password and audit the action. The
+        initial administrator is created out of band.
+      tags:
+      - Accounts
+      responses:
+        '201':
+          description: Active account created
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Administrator
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccount'
+  /accounts/{account_id}:
+    patch:
+      operationId: changeAccount
+      summary: Change role or deactivate
+      description: Apply all changes atomically. Reject self-promotion and removal of the last active administrator.
+        Revoke all sessions on deactivation. Check new roles on the next request. Audit each change.
+      tags:
+      - Accounts
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Administrator
+      parameters:
+      - name: account_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeAccount'
+  /audit:
+    get:
+      operationId: listAudit
+      summary: Review administrative actions
+      description: Most recent first, using event ID to break timestamp ties. Follow next_cursor until null.
+      tags:
+      - Audit
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Administrator
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+  /documents:
+    get:
+      operationId: listDocuments
+      summary: Browse shared documents
+      description: List all stored documents except those under deletion. All three active roles share the
+        collection.
+      tags:
+      - Documents
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Library'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Reader
+    post:
+      operationId: uploadDocument
+      summary: Queue one PDF
+      description: Submit each PDF separately. Check type and bytes, reserve capacity transactionally, store
+        privately, create a durable job and audit. Undo incomplete writes. The worker checks pages, encryption,
+        corruption and usable text asynchronously.
+      tags:
+      - Documents
+      responses:
+        '202':
+          description: Job queued
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Document Manager
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+            encoding:
+              file:
+                contentType: application/pdf
+  /documents/{document_id}:
+    get:
+      operationId: getDocument
+      summary: Poll processing status
+      description: Poll the current generation until ready or failed. A deleted or deleting document returns
+        404.
+      tags:
+      - Documents
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Reader
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: deleteDocument
+      summary: Delete a shared document
+      description: Immediately exclude the source and reject late writes. Return 204 after file, metadata
+        and vector cleanup. On incomplete cleanup return 503 cleanup_incomplete and retry internally. Keep
+        the audit event.
+      tags:
+      - Documents
+      responses:
+        '204':
+          description: Completed without a response body
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Document Manager
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+  /documents/{document_id}/retry:
+    post:
+      operationId: retryDocument
+      summary: Retry failed ingestion
+      description: Only failed documents qualify. Atomically create a fresh generation and job. Concurrent
+        retries must not duplicate searchable chunks. Audit the outcome.
+      tags:
+      - Documents
+      responses:
+        '202':
+          description: Job queued
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Document Manager
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+  /documents/{document_id}/source:
+    get:
+      operationId: getSource
+      summary: View or download a protected PDF
+      description: Recheck active session and current ready generation on every request. Use the citation
+        generation_id to prevent stale links. Return 404 source_unavailable on deletion or mismatch. The client
+        selects the cited page and transforms spans for zoom and rotation.
+      tags:
+      - Documents
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+            Content-Disposition:
+              schema:
+                type: string
+                minLength: 1
+              description: Requested inline or attachment disposition with a safe filename.
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-minimum-role: Reader
+      parameters:
+      - name: generation_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: disposition
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - inline
+          - attachment
+          default: inline
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /questions:
+    post:
+      operationId: askQuestion
+      summary: Ask a standalone question
+      description: Require a nonempty selection. Reject missing IDs with 404 and non-ready IDs with 409. Filter
+        by selected IDs and current generations, then check canonical records. Send only the question and
+        bounded evidence to the provider. Validate structure, evidence membership and quotes. Recheck session
+        and cited generations before return. Withhold the answer on changed access or sources. Never turn
+        a service error into an abstention.
+      tags:
+      - Questions
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Request-ID:
+              description: Correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+              examples:
+                answered:
+                  value:
+                    outcome: answered
+                    claims:
+                    - text: The return window for unworn items is 30 days.
+                      evidence_ids:
+                      - E1
+                    missing: []
+                    citations:
+                    - evidence_id: E1
+                      document_id: 00000000-0000-4000-8000-000000000001
+                      generation_id: 00000000-0000-4000-8000-000000000011
+                      chunk_id: 00000000-0000-4000-8000-000000000021
+                      filename: Returns-example-1.pdf
+                      page:
+                        number: 2
+                        width_pt: 595
+                        height_pt: 842
+                        rotation_deg: 0
+                      quote: Return unworn items within 30 days.
+                      spans:
+                      - span_id: 00000000-0000-4000-8000-000000000031
+                        start: 120
+                        end: 155
+                        x0: 72
+                        y0: 146
+                        x1: 302
+                        y1: 160
+                    conflicts: []
+                partial:
+                  value:
+                    outcome: partial
+                    claims:
+                    - text: The return window for unworn items is 30 days.
+                      evidence_ids:
+                      - E1
+                    missing:
+                    - The passage does not say who pays postage.
+                    citations:
+                    - evidence_id: E1
+                      document_id: 00000000-0000-4000-8000-000000000001
+                      generation_id: 00000000-0000-4000-8000-000000000011
+                      chunk_id: 00000000-0000-4000-8000-000000000021
+                      filename: Returns-example-1.pdf
+                      page:
+                        number: 2
+                        width_pt: 595
+                        height_pt: 842
+                        rotation_deg: 0
+                      quote: Return unworn items within 30 days.
+                      spans:
+                      - span_id: 00000000-0000-4000-8000-000000000031
+                        start: 120
+                        end: 155
+                        x0: 72
+                        y0: 146
+                        x1: 302
+                        y1: 160
+                    conflicts: []
+                conflicting:
+                  value:
+                    outcome: conflicting
+                    claims: []
+                    missing: []
+                    citations:
+                    - evidence_id: E1
+                      document_id: 00000000-0000-4000-8000-000000000001
+                      generation_id: 00000000-0000-4000-8000-000000000011
+                      chunk_id: 00000000-0000-4000-8000-000000000021
+                      filename: Returns-example-1.pdf
+                      page:
+                        number: 2
+                        width_pt: 595
+                        height_pt: 842
+                        rotation_deg: 0
+                      quote: Return unworn items within 30 days.
+                      spans:
+                      - span_id: 00000000-0000-4000-8000-000000000031
+                        start: 120
+                        end: 155
+                        x0: 72
+                        y0: 146
+                        x1: 302
+                        y1: 160
+                    - evidence_id: E2
+                      document_id: 00000000-0000-4000-8000-000000000002
+                      generation_id: 00000000-0000-4000-8000-000000000012
+                      chunk_id: 00000000-0000-4000-8000-000000000022
+                      filename: Returns-example-2.pdf
+                      page:
+                        number: 3
+                        width_pt: 595
+                        height_pt: 842
+                        rotation_deg: 0
+                      quote: Return unworn items within 14 days.
+                      spans:
+                      - span_id: 00000000-0000-4000-8000-000000000032
+                        start: 120
+                        end: 155
+                        x0: 72
+                        y0: 146
+                        x1: 302
+                        y1: 160
+                    conflicts:
+                    - sides:
+                      - text: The return window for unworn items is 30 days.
+                        evidence_ids:
+                        - E1
+                      - text: The return window for unworn items is 14 days.
+                        evidence_ids:
+                        - E2
+                insufficient_evidence:
+                  value:
+                    outcome: insufficient_evidence
+                    claims: []
+                    missing:
+                    - The selected policy does not specify who pays return postage.
+                    citations: []
+                    conflicts: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '415':
+          $ref: '#/components/responses/Error415'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+      x-minimum-role: Reader
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+            examples:
+              answered:
+                value:
+                  question: When can I return unworn items?
+                  document_ids:
+                  - 00000000-0000-4000-8000-000000000001
+              partial:
+                value:
+                  question: When can I return unworn items and who pays postage?
+                  document_ids:
+                  - 00000000-0000-4000-8000-000000000001
+              conflicting:
+                value:
+                  question: Do both policies allow the same return window?
+                  document_ids:
+                  - 00000000-0000-4000-8000-000000000001
+                  - 00000000-0000-4000-8000-000000000002
+              insufficient_evidence:
+                value:
+                  question: Who pays return postage?
+                  document_ids:
+                  - 00000000-0000-4000-8000-000000000001
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+  schemas:
+    Role:
+      type: string
+      enum:
+      - reader
+      - document_manager
+      - administrator
+    Account:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        login:
+          type: string
+          minLength: 1
+          pattern: \S
+        role:
+          $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - login
+      - role
+      - active
+      - created_at
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        login:
+          type: string
+          minLength: 1
+          pattern: \S
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+          format: password
+      required:
+      - login
+      - password
+    CreateAccount:
+      type: object
+      additionalProperties: false
+      properties:
+        login:
+          type: string
+          minLength: 1
+          pattern: \S
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+          format: password
+        role:
+          $ref: '#/components/schemas/Role'
+      required:
+      - login
+      - password
+      - role
+    ChangeAccount:
+      type: object
+      additionalProperties: false
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+        active:
+          type: boolean
+          const: false
+      required: []
+      minProperties: 1
+    Limits:
+      type: object
+      additionalProperties: false
+      properties:
+        max_pdf_bytes:
+          type: integer
+          minimum: 1
+          default: 10000000
+        max_pdf_pages:
+          type: integer
+          minimum: 1
+          default: 100
+        max_documents:
+          type: integer
+          minimum: 1
+          default: 20
+        max_question_characters:
+          type: integer
+          minimum: 1
+          default: 2000
+      required:
+      - max_pdf_bytes
+      - max_pdf_pages
+      - max_documents
+      - max_question_characters
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        user:
+          $ref: '#/components/schemas/Account'
+        expires_at:
+          type: string
+          format: date-time
+        csrf_token:
+          type: string
+          minLength: 1
+        limits:
+          $ref: '#/components/schemas/Limits'
+      required:
+      - user
+      - expires_at
+      - csrf_token
+      - limits
+    AuditEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        actor_user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        actor_kind:
+          type: string
+          enum:
+          - user
+          - system
+        action:
+          type: string
+          enum:
+          - upload
+          - retry
+          - delete
+          - create_account
+          - deactivate_account
+          - change_role
+        target_type:
+          type: string
+          enum:
+          - document
+          - account
+        target_id:
+          type: string
+          minLength: 1
+        occurred_at:
+          type: string
+          format: date-time
+        outcome:
+          type: string
+          enum:
+          - success
+          - denied
+          - failure
+        request_id:
+          type: string
+          format: uuid
+      required:
+      - event_id
+      - actor_user_id
+      - actor_kind
+      - action
+      - target_type
+      - target_id
+      - occurred_at
+      - outcome
+      - request_id
+      description: Use an opaque target ID that survives removal. Only system events may omit the actor ID.
+        Exclude secrets, prompts and document text.
+    Accounts:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+          minItems: 0
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    AuditPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+          minItems: 0
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+    Upload:
+      type: object
+      additionalProperties: false
+      properties:
+        file:
+          type: string
+          format: binary
+          description: One English text PDF per multipart request. Apply the active byte limit to the file
+            itself.
+      required:
+      - file
+    Uploader:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        login:
+          type: string
+          minLength: 1
+          pattern: \S
+      required:
+      - id
+      - login
+    ProcessingFailure:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum:
+          - invalid_pdf
+          - encrypted_pdf
+          - page_limit
+          - no_text
+          - extraction_failed
+          - embedding_failed
+          - index_failed
+          - storage_failed
+          - worker_interrupted
+        message:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - message
+    Document:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        generation_id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+          minLength: 1
+        uploaded_by:
+          $ref: '#/components/schemas/Uploader'
+        uploaded_at:
+          type: string
+          format: date-time
+        byte_size:
+          type: integer
+          minimum: 1
+        page_count:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - queued
+          - processing
+          - ready
+          - failed
+        image_only_pages:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          minItems: 0
+          uniqueItems: true
+        failure:
+          anyOf:
+          - $ref: '#/components/schemas/ProcessingFailure'
+          - type: 'null'
+      required:
+      - id
+      - generation_id
+      - filename
+      - uploaded_by
+      - uploaded_at
+      - byte_size
+      - page_count
+      - status
+      - image_only_pages
+      - failure
+      allOf:
+      - if:
+          properties:
+            status:
+              type: string
+              const: failed
+        then:
+          properties:
+            failure:
+              $ref: '#/components/schemas/ProcessingFailure'
+        else:
+          properties:
+            failure:
+              type: 'null'
+      - if:
+          properties:
+            status:
+              type: string
+              const: ready
+        then:
+          properties:
+            page_count:
+              type: integer
+              minimum: 1
+      description: Current generation only. Page count may be unknown until validation. Warn about each unsearchable
+        PDF page. Deleting is internal and immediately removes the document from this collection.
+    Library:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+          minItems: 0
+        limits:
+          $ref: '#/components/schemas/Limits'
+      required:
+      - items
+      - limits
+    Question:
+      type: object
+      additionalProperties: false
+      properties:
+        question:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: Standalone question. Count Unicode code points before trimming. Enforce the session
+            limit, default 2,000.
+        document_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+      required:
+      - question
+      - document_ids
+    Page:
+      type: object
+      additionalProperties: false
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          description: One-based PDF page number, independent of printed labels.
+        width_pt:
+          type: number
+          exclusiveMinimum: 0
+        height_pt:
+          type: number
+          exclusiveMinimum: 0
+        rotation_deg:
+          type: integer
+          enum:
+          - 0
+          - 90
+          - 180
+          - 270
+      required:
+      - number
+      - width_pt
+      - height_pt
+      - rotation_deg
+    Span:
+      type: object
+      additionalProperties: false
+      properties:
+        span_id:
+          type: string
+          format: uuid
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 1
+        x0:
+          type: number
+          minimum: 0
+        y0:
+          type: number
+          minimum: 0
+        x1:
+          type: number
+          exclusiveMinimum: 0
+        y1:
+          type: number
+          exclusiveMinimum: 0
+      required:
+      - span_id
+      - start
+      - end
+      - x0
+      - y0
+      - x1
+      - y1
+      description: Half-open Unicode character range [start,end) in canonical page text. Unrotated crop-box
+        points from top left, x right and y down. Require start < end, 0 <= x0 < x1 <= width and 0 <= y0 <
+        y1 <= height.
+    Citation:
+      type: object
+      additionalProperties: false
+      properties:
+        evidence_id:
+          type: string
+          pattern: ^E[1-9][0-9]*$
+        document_id:
+          type: string
+          format: uuid
+        generation_id:
+          type: string
+          format: uuid
+        chunk_id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+          minLength: 1
+        page:
+          $ref: '#/components/schemas/Page'
+        quote:
+          type: string
+          minLength: 1
+        spans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Span'
+          minItems: 1
+          uniqueItems: true
+      required:
+      - evidence_id
+      - document_id
+      - generation_id
+      - chunk_id
+      - filename
+      - page
+      - quote
+      - spans
+      description: Resolve each request-scoped evidence ID to its selected, current chunk. Check the quote
+        against canonical text. Spans belong to this page and chunk, in reading order, covering the quotation.
+        Use document_id and generation_id with the protected source endpoint.
+    Claim:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+          pattern: \S
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            pattern: ^E[1-9][0-9]*$
+          minItems: 1
+          uniqueItems: true
+      required:
+      - text
+      - evidence_ids
+    Conflict:
+      type: object
+      additionalProperties: false
+      properties:
+        sides:
+          type: array
+          items:
+            $ref: '#/components/schemas/Claim'
+          minItems: 2
+          uniqueItems: true
+      required:
+      - sides
+      description: Present each conflicting position with its own supporting evidence. Do not arbitrarily
+        choose a winner.
+    Answer:
+      type: object
+      additionalProperties: false
+      properties:
+        outcome:
+          type: string
+          enum:
+          - answered
+          - partial
+          - conflicting
+          - insufficient_evidence
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/Claim'
+          minItems: 0
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conflict'
+          minItems: 0
+        missing:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            pattern: \S
+          minItems: 0
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+          minItems: 0
+          uniqueItems: true
+      required:
+      - outcome
+      - claims
+      - conflicts
+      - missing
+      - citations
+      description: Render claims and conflicting positions with their evidence IDs. Every ID maps to exactly
+        one citation in this response. Include only cited evidence. Missing items explain gaps in support.
+        Conflicting takes precedence when a result also has gaps.
+      oneOf:
+      - properties:
+          outcome:
+            type: string
+            const: answered
+          claims:
+            minItems: 1
+          conflicts:
+            maxItems: 0
+          missing:
+            maxItems: 0
+          citations:
+            minItems: 1
+      - properties:
+          outcome:
+            type: string
+            const: partial
+          claims:
+            minItems: 1
+          conflicts:
+            maxItems: 0
+          missing:
+            minItems: 1
+          citations:
+            minItems: 1
+      - properties:
+          outcome:
+            type: string
+            const: conflicting
+          conflicts:
+            minItems: 1
+          citations:
+            minItems: 2
+      - properties:
+          outcome:
+            type: string
+            const: insufficient_evidence
+          claims:
+            maxItems: 0
+          conflicts:
+            maxItems: 0
+          missing:
+            minItems: 1
+          citations:
+            maxItems: 0
+    Health:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          const: ok
+      required:
+      - status
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum:
+          - malformed_request
+          - invalid_cursor
+          - invalid_credentials
+          - session_invalid
+          - forbidden
+          - invalid_origin
+          - csrf_invalid
+          - account_not_found
+          - document_not_found
+          - source_unavailable
+          - login_taken
+          - last_administrator
+          - self_promotion
+          - collection_full
+          - not_failed
+          - not_ready
+          - selection_changed
+          - file_too_large
+          - unsupported_media_type
+          - unsupported_pdf
+          - validation_failed
+          - invalid_question
+          - invalid_selection
+          - rate_limited
+          - invalid_model_output
+          - invalid_citation
+          - storage_unavailable
+          - queue_unavailable
+          - retrieval_unavailable
+          - model_unavailable
+          - cleanup_incomplete
+          - model_timeout
+        message:
+          type: string
+          minLength: 1
+        request_id:
+          type: string
+          format: uuid
+        field:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - message
+      - request_id
+      description: Use a safe message without secrets or document text. Match request_id to X-Request-ID.
+        A field name is optional.
+  responses:
+    Error400:
+      description: Malformed request. Codes include malformed_request, invalid_cursor.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Invalid credentials or inactive, expired or missing session. Codes include invalid_credentials,
+        session_invalid.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Role, origin or CSRF check failed. Codes include forbidden, invalid_origin, csrf_invalid.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Account, document or source unavailable. Codes include account_not_found, document_not_found,
+        source_unavailable.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: State conflict. Refresh before retrying. Codes include login_taken, last_administrator,
+        self_promotion, collection_full, not_failed, not_ready, selection_changed.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error413:
+      description: PDF exceeds the configured file size. Codes include file_too_large.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error415:
+      description: Unsupported media type or file format. Codes include unsupported_media_type, unsupported_pdf.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error422:
+      description: Request fields violate the contract. Codes include validation_failed, invalid_question,
+        invalid_selection.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error429:
+      description: Login rate limited. Honour Retry-After. Codes include rate_limited.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+          description: Seconds until another attempt.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error502:
+      description: Invalid generation result or unsupported reference. Withhold the answer. Codes include
+        invalid_model_output, invalid_citation.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: invalid_citation
+            message: The answer could not be verified against the selected sources.
+            request_id: 00000000-0000-4000-8000-000000000042
+    Error503:
+      description: Dependency unavailable or cleanup incomplete. Codes include storage_unavailable, queue_unavailable,
+        retrieval_unavailable, model_unavailable, cleanup_incomplete.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error504:
+      description: Generation deadline exceeded. Codes include model_timeout.
+      headers:
+        X-Request-ID:
+          description: Correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
