@@ -1,0 +1,172 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="compose" name="Local deployment">
+    <mxGraphModel adaptiveColors="auto" page="1" pageWidth="1120" pageHeight="840">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Local deployment" parent="1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=28;fontStyle=1;spacing=0;">
+          <mxGeometry x="28" y="8" width="600" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="caption" value="AI DOCUMENT ASSISTANT   /   FIRST RELEASE" parent="1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#3A526C;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;spacing=0;">
+          <mxGeometry x="695" y="14" width="396" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="client" value="" parent="1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#F0F4F8;strokeColor=#A0B3C8;container=1;collapsible=0;">
+          <mxGeometry x="50" y="69" width="248" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="clientTitle" value="Browser" parent="client" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="238" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="clientBody" value="React, TypeScript and PDF.js" parent="client" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="238" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="provider" value="" parent="1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#F0F4F8;strokeColor=#A0B3C8;container=1;collapsible=0;">
+          <mxGeometry x="426" y="69" width="260" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="providerTitle" value="External model API" parent="provider" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="250" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="providerBody" value="Hosted answer generation" parent="provider" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="250" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="outbound" value="The API sends the standalone question and&lt;br&gt;selected passages. The provider returns&lt;br&gt;claims and evidence IDs." parent="1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#3A526C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="747" y="70" width="345" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="host" value="" parent="1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=30;strokeWidth=1.5;fillColor=#F7FAFD;strokeColor=#91A9C3;container=1;pointerEvents=0;collapsible=0;">
+          <mxGeometry x="22" y="223" width="1076" height="597" as="geometry" />
+        </mxCell>
+        <mxCell id="hostTitle" value="Docker Compose  /  One local host" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=17;fontStyle=1;spacing=0;">
+          <mxGeometry x="688" y="14" width="347" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="private" value="" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=30;strokeWidth=1.5;fillColor=#FFFFFF;strokeColor=#9DB2C9;container=1;pointerEvents=0;collapsible=0;">
+          <mxGeometry x="373" y="49" width="677" height="294" as="geometry" />
+        </mxCell>
+        <mxCell id="netTitle" value="Private network  ·  No published ports" parent="private" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#3A526C;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;spacing=0;">
+          <mxGeometry x="315" y="8" width="347" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="web" value="" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#EDF4FF;strokeColor=#86A8DA;container=1;collapsible=0;">
+          <mxGeometry x="28" y="101" width="248" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="webTitle" value="Web gateway" parent="web" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#214C91;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="238" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="webBody" value="Serves the React build. Proxies&lt;br&gt;API and protected PDF requests." parent="web" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="238" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="" parent="private" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#EDF4FF;strokeColor=#86A8DA;container=1;collapsible=0;">
+          <mxGeometry x="31" y="52" width="260" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="apiTitle" value="FastAPI service" parent="api" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#214C91;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="250" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="apiBody" value="Checks permissions, embeds&lt;br&gt;questions and retrieves evidence." parent="api" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="250" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="qdrant" value="" parent="private" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#E6F7F3;strokeColor=#67AC9E;container=1;collapsible=0;">
+          <mxGeometry x="420" y="52" width="228" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="qdrantTitle" value="Qdrant" parent="qdrant" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#145D54;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="218" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="qdrantBody" value="Filters vectors by document&lt;br&gt;and generation ID." parent="qdrant" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="218" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="worker" value="" parent="private" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#EDF4FF;strokeColor=#86A8DA;container=1;collapsible=0;">
+          <mxGeometry x="420" y="202" width="228" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="workerTitle" value="Python worker" parent="worker" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#214C91;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="218" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="workerBody" value="Extracts and embeds text." parent="worker" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="218" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="apiSecret" value="" parent="private" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#FFF6E5;strokeColor=#D6A65B;container=1;collapsible=0;">
+          <mxGeometry x="31" y="202" width="260" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="apiSecretTitle" value="API secrets" parent="apiSecret" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#83550F;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="250" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="apiSecretBody" value="Model key and session secret" parent="apiSecret" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="250" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="tls" value="" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.5;fillColor=#FFF6E5;strokeColor=#D6A65B;container=1;collapsible=0;">
+          <mxGeometry x="28" y="251" width="248" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="tlsTitle" value="Gateway secret" parent="tls" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#83550F;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="5" y="10" width="238" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tlsBody" value="TLS certificate and private key" parent="tls" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=center;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="5" y="35" width="238" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="ingress" parent="1" source="client" target="web" edge="1" value="HTTPS · localhost" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-51" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="egress" parent="1" source="api" target="provider" edge="1" value="Outbound HTTPS" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-51" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="proxy" parent="host" source="web" target="api" edge="1" value="HTTP&lt;br&gt;/api" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#F7FAFD;exitX=1;exitY=0.5;entryX=0;entryY=0.5;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-12" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lookup" parent="private" source="api" target="qdrant" edge="1" value="HTTP&lt;br&gt;Search / delete" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="index" parent="private" source="worker" target="qdrant" edge="1" value="HTTP · Index" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tlsMount" parent="host" source="tls" target="web" edge="1" value="Read-only mount" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#F7FAFD;exitX=0.5;exitY=0;entryX=0.5;entryY=1;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="keyMount" parent="private" source="apiSecret" target="api" edge="1" value="Read-only mount" style="html=1;endArrow=block;endSize=8;endFill=1;strokeWidth=1.7;strokeColor=#3A526C;fontFamily=Arial;fontSize=14;fontColor=#18314C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;align=center;verticalAlign=middle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="volTitle" value="Persistent volumes on the same host" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;spacing=0;">
+          <mxGeometry x="28" y="357" width="500" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="volume0" value="" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=8;strokeWidth=1.5;fillColor=#E8F2F5;strokeColor=none;container=1;pointerEvents=0;">
+          <mxGeometry x="28" y="397" width="1020" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume0Name" value="SQLite directory" parent="volume0" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#145D54;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;spacing=0;">
+          <mxGeometry x="16" y="0" width="173" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume0Desc" value="Accounts, sessions, jobs, passages, source positions and audits" parent="volume0" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="202" y="0" width="478" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume0Owner" value="API and worker read and write" parent="volume0" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="697" y="0" width="309" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume1" value="" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=8;strokeWidth=1.5;fillColor=#FFFFFF;strokeColor=none;container=1;pointerEvents=0;">
+          <mxGeometry x="28" y="441" width="1020" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume1Name" value="Private PDFs" parent="volume1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#145D54;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;spacing=0;">
+          <mxGeometry x="16" y="0" width="173" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume1Desc" value="Original files served through the authorised API" parent="volume1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="202" y="0" width="478" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume1Owner" value="API writes and reads. Worker reads only." parent="volume1" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="697" y="0" width="309" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume2" value="" parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=8;strokeWidth=1.5;fillColor=#E8F2F5;strokeColor=none;container=1;pointerEvents=0;">
+          <mxGeometry x="28" y="485" width="1020" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume2Name" value="Qdrant data" parent="volume2" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#145D54;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;spacing=0;">
+          <mxGeometry x="16" y="0" width="173" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume2Desc" value="Embeddings and identifiers for filtered searches" parent="volume2" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="202" y="0" width="478" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="volume2Owner" value="Qdrant alone reads and writes" parent="volume2" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#18314C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="697" y="0" width="309" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="The API queues jobs in SQLite. The worker claims one at a time. Both use the same local embedding model and revision.&lt;br&gt;Keep credentials out of Git and browser assets. Only the gateway publishes a port on the loopback interface." parent="host" vertex="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=0;strokeWidth=1.5;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#3A526C;align=left;verticalAlign=middle;fontSize=15;fontStyle=0;spacing=0;">
+          <mxGeometry x="29" y="536" width="1020" height="49" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
